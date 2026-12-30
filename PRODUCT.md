@@ -12,7 +12,7 @@ People who switch between English and Romanized Hindi while typing in Windows ap
 
 ## Product Purpose
 
-Swar helps users type faster with autocorrect, tiny caret suggestions, emoji, and personal ranking. Users can try it locally before starting system-wide assistance. They can pause, exclude apps, adjust appearance, customize shortcuts, and undo changes.
+WinCorrect helps users type faster with autocorrect, tiny caret suggestions, emoji, and personal ranking. Users can try it locally before starting system-wide assistance. They can pause, exclude apps, adjust appearance, customize shortcuts, and undo changes.
 
 ## Constraints
 

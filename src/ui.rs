@@ -14,20 +14,27 @@ use windows_sys::Win32::{
 };
 macro_rules! icon {
     ($name:literal) => {
-        include_bytes!(concat!("../icons/", $name, ".mask"))
+        include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/icons/",
+            $name,
+            ".mask"
+        ))
     };
 }
+mod shell;
+use shell::*;
 const WINDOW_EX: u32 = WS_EX_CONTROLPARENT | WS_EX_COMPOSITED;
-const CLASS: &str = "Swar.Local.Typing.1";
+const CLASS: &str = "WinCorrect.Local.Typing.1";
 const TRAY: u32 = WM_APP + 10;
 const EXIT: u32 = WM_APP + 11;
 const SETTINGS: usize = 6;
 const STARTUP: i32 = 25;
 const CLOSE_TO_TRAY: i32 = 26;
 
-const WIDTH: i32 = 908;
-const HEIGHT: i32 = 610;
-const TITLES: [&str; 7] = [
+const WIDTH: i32 = 1120;
+const HEIGHT: i32 = 756;
+const TITLES: [&str; 8] = [
     "Typing",
     "Shortcuts",
     "App rules",
@@ -35,6 +42,7 @@ const TITLES: [&str; 7] = [
     "Appearance",
     "Personalization",
     "Settings",
+    "Startup and closing",
 ];
 thread_local! {static HOT:Cell<i32>=const{Cell::new(-1)};static STATE:Cell<usize>=const{Cell::new(0)};}
 unsafe extern "system" fn hover(
@@ -72,13 +80,13 @@ thread_local! {
  static APP:RefCell<Option<Ui>>=const{RefCell::new(None)};
  static FONTS:Cell<[HFONT;8]>=const{Cell::new([null_mut();8])};
  static TASKBAR_CREATED:Cell<u32>=const{Cell::new(0)};
- static PAGE:Cell<usize>=const{Cell::new(0)};
+ static PAGE:Cell<usize>=const{Cell::new(SETTINGS)};
 }
 unsafe fn message(h: HWND, s: &str) {
     MessageBoxW(
         h,
         wide(s).as_ptr(),
-        wide("Swar").as_ptr(),
+        wide("WinCorrect").as_ptr(),
         MB_OK | MB_ICONINFORMATION,
     );
 }
@@ -318,14 +326,6 @@ unsafe extern "system" fn combo(
 }
 const LEFT: i32 = 254;
 const BODY: i32 = 620;
-const NAV: [i32; 2] = [13, 23];
-const SECTIONS: [(i32, &str); 5] = [
-    (10, "Autocorrect, suggestions and emoji"),
-    (21, "Local learning and correction exceptions"),
-    (14, "Window material, colors and suggestion size"),
-    (12, "Excluded apps and input methods"),
-    (11, "Keyboard shortcuts for Swar"),
-];
 thread_local! {
  static PROFILE:Cell<(usize,usize,bool)>=const{Cell::new((0,0,false))};
  static SLIDE:Cell<Option<(i32,std::time::Instant)>>=const{Cell::new(None)};
@@ -333,7 +333,8 @@ thread_local! {
 fn nav_page(id: i32) -> usize {
     match id {
         21 => 5,
-        23 | 24 => SETTINGS,
+        23 => SETTINGS,
+        27 => GENERAL,
         _ => (id - 10) as usize,
     }
 }
@@ -350,15 +351,6 @@ fn option(id: i32) -> (usize, u8) {
     };
     (group, (id - first) as u8)
 }
-unsafe fn row(dc: HDC, r: RECT, c: u32, first: bool, last: bool) {
-    rounded(dc, r, c, 22);
-    if !first {
-        fill(dc, rect(0, 0, r.right, 12), c)
-    }
-    if !last {
-        fill(dc, rect(0, r.bottom - 12, r.right, 12), c)
-    }
-}
 unsafe fn preference(dc: HDC, id: i32, name: &str, r: RECT, on: bool, hover: u32, disabled: bool) {
     let s = skin();
     let sub = match id {
@@ -366,7 +358,7 @@ unsafe fn preference(dc: HDC, id: i32, name: &str, r: RECT, on: bool, hover: u32
             "Windows couldn’t read the startup entry. Check your account permissions."
         }
         STARTUP => "Start typing assistance in the system tray when you sign in.",
-        CLOSE_TO_TRAY => "Keep Swar running in the system tray when you close the window.",
+        CLOSE_TO_TRAY => "Keep WinCorrect running in the system tray when you close the window.",
         30 => "Fix typos when you type a comma, period or other punctuation.",
         31 => "Fix the last word before you send a message or switch fields.",
         32 => "Add missing apostrophes in words like don’t and you’re.",
@@ -376,18 +368,22 @@ unsafe fn preference(dc: HDC, id: i32, name: &str, r: RECT, on: bool, hover: u32
         36 => "Press Esc to dismiss the bar and use Tab as usual.",
         _ => "Favor words and pairs you repeat or choose. Undo lowers their rank.",
     };
-    row(
-        dc,
-        r,
-        mix(s.card, s.ink, hover),
-        matches!(id, 30 | 34 | 37 | 33 | STARTUP),
-        matches!(id, 32 | 36 | 37 | 33 | CLOSE_TO_TRAY),
-    );
+    if hover > 0 {
+        rounded(
+            dc,
+            rect(0, 2, r.right, r.bottom - 4),
+            mix(s.base, s.ink, hover / 2),
+            16,
+        );
+    }
+    if matches!(id, 31 | 32 | 35 | 36 | CLOSE_TO_TRAY) {
+        fill(dc, rect(0, 0, r.right, 1), mix(s.base, s.ink, 8));
+    }
     let ink = if disabled { s.sub } else { s.ink };
     let y = (r.bottom - 40) / 2;
-    label(dc, name, rect(20, y, r.right - 100, 20), 5, ink, false);
-    label(dc, sub, rect(20, y + 22, r.right - 92, 19), 3, s.sub, false);
-    let x = r.right - 60;
+    label(dc, name, rect(2, y, r.right - 74, 20), 5, ink, false);
+    label(dc, sub, rect(2, y + 22, r.right - 74, 19), 3, s.sub, false);
+    let x = r.right - 46;
     let y = (r.bottom - 22) / 2;
     let mut amount = if on { 1.0 } else { 0.0 };
     if let Some((which, start)) = SLIDE.get() {
@@ -496,7 +492,7 @@ unsafe fn button(d: &DRAWITEMSTRUCT) {
         s.ink
     };
     surface(d.hDC, d.rcItem.right, d.rcItem.bottom, alpha(), |dc| {
-        let side = matches!(id, 13 | 15 | 16 | 23);
+        let side = in_rail(id);
         fill(dc, r, if side { s.rail } else { s.base });
         if d.CtlType == ODT_STATIC {
             let minor = matches!(id, 20 | 64 | 75);
@@ -509,74 +505,7 @@ unsafe fn button(d: &DRAWITEMSTRUCT) {
             label(dc, &name, r, font, if minor { s.sub } else { s.ink }, false);
             return;
         }
-        if let Some((_, hint)) = SECTIONS.iter().find(|(key, _)| *key == id) {
-            let glyph = match id {
-                10 => icon!("typing"),
-                11 => icon!("keyboard"),
-                12 => icon!("apps"),
-                14 => icon!("appearance"),
-                _ => icon!("personal"),
-            };
-            row(dc, r, mix(s.card, s.ink, hover), id == 10, id == 11);
-            symbol(glyph, rect(15, 0, 28, b), 21, ink);
-            label(dc, &name, rect(56, 8, w - 100, 21), 5, ink, false);
-            label(dc, hint, rect(56, 30, w - 100, 20), 3, s.sub, false);
-            symbol(icon!("next"), rect(w - 42, 0, 26, b), 16, s.sub);
-            return;
-        }
-        if id == 24 {
-            if hot {
-                rounded(dc, r, mix(s.base, s.ink, hover), 16);
-            }
-            symbol(icon!("back"), r, 21, ink);
-            return;
-        }
-        if side {
-            let chosen = if PAGE.get() == 3 { id == 13 } else { id == 23 };
-            let glyph = match id {
-                13 => icon!("test"),
-                15 => icon!("tray"),
-                16 => icon!("power"),
-                _ => icon!("settings"),
-            };
-            if chosen || hot {
-                rounded(
-                    dc,
-                    r,
-                    if chosen {
-                        mix(
-                            s.rail,
-                            s.accent,
-                            if s.dark { 22 + hover } else { 13 + hover },
-                        )
-                    } else {
-                        mix(s.rail, s.ink, hover)
-                    },
-                    16,
-                );
-            }
-            symbol(
-                glyph,
-                rect(11, 0, 26, b),
-                21,
-                if chosen {
-                    if s.dark {
-                        s.accent
-                    } else {
-                        mix(s.accent, 0, 26)
-                    }
-                } else {
-                    s.sub
-                },
-            );
-            label(
-                dc,
-                &name,
-                rect(47, 0, w - 50, b),
-                if chosen { 1 } else { 0 },
-                if id == 16 { s.sub } else { ink },
-                false,
-            );
+        if shell_button(dc, id, &name, r, hover, disabled) {
             return;
         }
         if matches!(id, 30..=37 | STARTUP | CLOSE_TO_TRAY) {
@@ -637,7 +566,7 @@ unsafe fn button(d: &DRAWITEMSTRUCT) {
             } else {
                 mix(s.card, s.ink, hover)
             };
-            rounded(dc, r, bg, 14);
+            rounded(dc, r, bg, b);
             if group == 2 {
                 rounded(dc, rect(15, 10, 16, 16), s.win, 16);
             }
@@ -665,7 +594,7 @@ unsafe fn button(d: &DRAWITEMSTRUCT) {
             symbol(icon!("arrow"), rect(w - 29, 0, 22, b), 18, c);
             return;
         }
-        let primary = matches!(id, 17 | 18);
+        let primary = id == 18;
         let color = if disabled {
             mix(s.base, s.card, 60)
         } else if primary {
@@ -673,10 +602,8 @@ unsafe fn button(d: &DRAWITEMSTRUCT) {
         } else {
             mix(s.card, s.ink, hover + 3)
         };
-        rounded(dc, r, color, 18);
+        rounded(dc, r, color, b);
         let glyph = match id {
-            17 if STATE.get() == 1 => Some(icon!("pause")),
-            17 => Some(icon!("play")),
             18 => Some(icon!("check")),
             19 => Some(icon!("reset")),
             38 => Some(icon!("clear")),
@@ -710,73 +637,24 @@ unsafe fn paint(h: HWND) {
     let mut ps = zeroed();
     let target = BeginPaint(h, &mut ps);
     let s = skin();
-    surface(target, px(WIDTH), px(HEIGHT), alpha(), |dc| {
-        fill(dc, rect(0, 0, WIDTH, HEIGHT), s.rail);
-        rounded(dc, rect(220, 0, WIDTH - 200, HEIGHT + 16), s.base, 30);
-        DrawIconEx(
-            dc,
-            px(24),
-            px(29),
-            LoadImageW(
-                GetModuleHandleW(null_mut()),
-                1 as _,
-                IMAGE_ICON,
-                px(36),
-                px(36),
-                LR_SHARED,
-            ),
-            px(36),
-            px(36),
-            0,
-            null_mut(),
-            DI_NORMAL,
-        );
-        label(dc, "Swar", rect(72, 20, 135, 30), 6, s.ink, false);
-        label(
-            dc,
-            "English & Hinglish",
-            rect(73, 49, 143, 19),
-            3,
-            s.sub,
-            false,
-        );
+    let v = layout();
+    let mut client = zeroed();
+    GetClientRect(h, &mut client);
+    surface(target, client.right, client.bottom, alpha(), |dc| {
         let page = PAGE.get();
         let active = STATE.get();
-        let title = |name: &str, y: i32| label(dc, name, rect(LEFT, y, BODY, 26), 7, s.ink, false);
-        let note = |name: &str, y: i32| label(dc, name, rect(LEFT, y, BODY, 22), 0, s.sub, false);
-        let inset = if section(page) { 46 } else { 0 };
-        label(
-            dc,
-            TITLES[page],
-            rect(LEFT + inset, 21, 365 - inset, 46),
-            2,
-            s.ink,
-            false,
-        );
-        let dot = match active {
-            1 => {
-                if s.dark {
-                    0x8bd36d
-                } else {
-                    0x398138
-                }
-            }
-            2 => 0x409de0,
-            _ => s.sub,
-        };
-        rounded(dc, rect(629, 41, 8, 8), dot, 8);
-        label(
-            dc,
-            ["Inactive", "Active", "Paused"][active],
-            rect(646, 27, 76, 36),
-            0,
-            s.sub,
-            false,
-        );
+        paint_shell(dc, page);
+        let body = |x, y, w, b| v.body(x, y, w, b);
+        let title = |name: &str, y: i32| label(dc, name, body(LEFT, y, BODY, 26), 7, s.ink, false);
+        let note = |name: &str, y: i32| label(dc, name, body(LEFT, y, BODY, 22), 0, s.sub, false);
         match page {
-            SETTINGS => {
-                title("Startup and closing", 87);
-                title("Preferences", 267);
+            SETTINGS => {}
+            GENERAL => {
+                title("Windows", 92);
+                note(
+                    "Click the tray icon to reopen WinCorrect. Choose Quit WinCorrect to exit.",
+                    269,
+                );
             }
             0 => {
                 title("Autocorrect", 92);
@@ -784,7 +662,7 @@ unsafe fn paint(h: HWND) {
                 label(
                     dc,
                     "Press Backspace to undo a correction.",
-                    rect(LEFT, 548, 430, 39),
+                    body(LEFT, 548, 430, 39),
                     3,
                     s.sub,
                     false,
@@ -793,7 +671,7 @@ unsafe fn paint(h: HWND) {
             1 => {
                 note("Choose a different key combination for each action.", 76);
                 for (x, v) in [(LEFT, "Action"), (518, "Modifiers"), (728, "Key")] {
-                    label(dc, v, rect(x, 119, 138, 23), 1, s.ink, false);
+                    label(dc, v, body(x, 119, 138, 23), 1, s.ink, false);
                 }
             }
             2 => {
@@ -804,7 +682,7 @@ unsafe fn paint(h: HWND) {
                 for y in [159, 329] {
                     rounded(
                         dc,
-                        rect(LEFT, y, BODY, 105),
+                        body(LEFT, y, BODY, 105),
                         edit_color(GetDlgItem(h, if y == 159 { 62 } else { 63 })),
                         22,
                     );
@@ -817,7 +695,7 @@ unsafe fn paint(h: HWND) {
                 );
                 rounded(
                     dc,
-                    rect(LEFT, 166, BODY, 57),
+                    body(LEFT, 166, BODY, 57),
                     edit_color(GetDlgItem(h, 71)),
                     22,
                 );
@@ -829,6 +707,7 @@ unsafe fn paint(h: HWND) {
                     "Accent color",
                     "Suggestion size",
                     "Number of suggestions",
+                    "Window controls",
                 ]
                 .iter()
                 .enumerate()
@@ -836,17 +715,17 @@ unsafe fn paint(h: HWND) {
                     label(
                         dc,
                         v,
-                        rect(LEFT, 254 + i as i32 * 49, 224, 36),
+                        body(LEFT, 254 + i as i32 * 49, 224, 36),
                         0,
                         s.ink,
                         false,
                     );
                 }
-                rounded(dc, rect(LEFT, 466, BODY, 113), s.card, 26);
+                rounded(dc, body(LEFT, 501, BODY, 78), s.card, 26);
                 label(
                     dc,
                     "Suggestion preview",
-                    rect(LEFT + 20, 489, 225, 28),
+                    body(LEFT + 20, 512, 225, 28),
                     1,
                     s.ink,
                     false,
@@ -854,14 +733,14 @@ unsafe fn paint(h: HWND) {
                 label(
                     dc,
                     "Actual size at the cursor",
-                    rect(LEFT + 20, 517, 208, 23),
+                    body(LEFT + 20, 539, 208, 23),
                     3,
                     s.sub,
                     false,
                 );
-                crate::bar::example(dc, 694, 508);
-                label(dc, "Happy", rect(659, 531, 51, 24), 0, s.ink, false);
-                rounded(dc, rect(703, 534, 2, 18), s.accent, 2);
+                crate::bar::example(dc, v.left + 440, v.dy + 523);
+                label(dc, "Happy", body(659, 540, 51, 24), 0, s.ink, false);
+                rounded(dc, body(703, 543, 2, 18), s.accent, 2);
             }
             _ => {
                 note(
@@ -892,7 +771,7 @@ unsafe fn paint(h: HWND) {
                 label(
                     dc,
                     &status,
-                    rect(LEFT, 252, 456, 44),
+                    body(LEFT, 252, 456, 44),
                     3,
                     if error && s.dark { 0x84adff } else { s.sub },
                     false,
@@ -905,7 +784,7 @@ unsafe fn paint(h: HWND) {
                 label(
                     dc,
                     "Clearing learning leaves your exceptions and custom dictionary intact.",
-                    rect(LEFT, 532, BODY, 30),
+                    body(LEFT, 532, BODY, 30),
                     3,
                     s.sub,
                     false,
@@ -921,30 +800,14 @@ struct Ui {
     s: Settings,
     paused: bool,
     engine: Option<Engine>,
+    history: History,
 }
 impl Ui {
     unsafe fn build(&mut self) {
         let h = self.h;
-        for (i, id) in NAV.into_iter().enumerate() {
-            btn(h, id, TITLES[nav_page(id)], 12, 98 + i as i32 * 46, 196, 42);
-        }
-        btn(h, 24, "Back to Settings", LEFT, 25, 38, 38);
-        btn(h, STARTUP, "Run on Windows startup", LEFT, 121, BODY, 62);
-        btn(h, CLOSE_TO_TRAY, "Minimize on close", LEFT, 183, BODY, 62);
-        for (i, (id, _)) in SECTIONS.into_iter().enumerate() {
-            btn(
-                h,
-                id,
-                TITLES[nav_page(id)],
-                LEFT,
-                300 + i as i32 * 56,
-                BODY,
-                56,
-            );
-        }
-        btn(h, 15, "Hide to tray", 12, 499, 196, 42);
-        btn(h, 16, "Quit Swar", 12, 543, 196, 42);
-        btn(h, 17, "Start typing", 726, 25, 148, 39);
+        build_shell(h);
+        btn(h, STARTUP, "Run on Windows startup", LEFT, 126, BODY, 62);
+        btn(h, CLOSE_TO_TRAY, "Minimize on close", LEFT, 188, BODY, 62);
         btn(h, 18, "Save changes", 720, 532, 154, 40);
         btn(h, 19, "Restore defaults", LEFT, 532, 172, 40);
         tag(h, 20, "", 436, 538, 270, 28, 3);
@@ -1033,7 +896,7 @@ impl Ui {
         tag(
             h,
             64,
-            "Swar always skips known password managers.",
+            "WinCorrect always skips known password managers.",
             LEFT,
             449,
             BODY,
@@ -1063,7 +926,8 @@ impl Ui {
         tag(h, 75, "", LEFT, 488, BODY, 38, 3);
         btn(h, 76, "Show bar", 736, 369, 138, 38);
         self.populate();
-        self.page(SETTINGS);
+        arrange(h, false);
+        self.display(SETTINGS);
     }
     fn profile<R>(&mut self, action: impl FnOnce(&mut crate::habits::Habits) -> R) -> Option<R> {
         if let Some(e) = self.engine.as_mut() {
@@ -1134,7 +998,7 @@ impl Ui {
         if self.s.save().is_err() {
             message(
                 h,
-                "Changes are active for this session. Swar could not write data/settings.ini.",
+                "Changes are active for this session. WinCorrect could not write data/settings.ini.",
             )
         }
         for i in 0..7 {
@@ -1156,11 +1020,11 @@ impl Ui {
             InvalidateRect(control, null_mut(), 0);
         }
     }
-    unsafe fn page(&mut self, i: usize) {
+    unsafe fn display(&mut self, i: usize) {
         crate::bar::hide();
         let h = self.h;
         let previous = PAGE.get();
-        if i == SETTINGS {
+        if i == GENERAL || IsWindowVisible(h) == 0 {
             self.sync_general();
         }
         if i == previous && IsWindowVisible(h) != 0 {
@@ -1177,15 +1041,23 @@ impl Ui {
         if i == 3 {
             self.preview();
         }
-        PAGE.set(i);
+        let showing = IsWindowVisible(h) != 0;
+        if showing {
+            // Focus and history changes can repaint a subset of the old page synchronously.
+            SendMessageW(h, WM_SETREDRAW, 0, 0);
+        }
         self.sync_learning();
 
         // Change visibility as one transaction, then present the whole page without erasing.
         let mut changes = Vec::new();
-        for id in 10..=106 {
-            let show = match id {
-                10..=12 | 14 | 21 | STARTUP | CLOSE_TO_TRAY => i == SETTINGS,
-                24 => section(i),
+        if matches!(GetDlgCtrlID(GetFocus()), 24 | 112) {
+            SetFocus(GetDlgItem(h, 23));
+        }
+        for key in [24, 112] {
+            EnableWindow(GetDlgItem(h, key), self.history.enabled(key) as i32);
+        }
+        for id in 10..=LAST_ID {
+            let show = visible(id, i).unwrap_or_else(|| match id {
                 33 | 37 | 38 => i == 5,
                 22 | 30..=36 => i == 0,
                 40..=59 => i == 1,
@@ -1195,7 +1067,7 @@ impl Ui {
                 90..=106 => i == 4,
                 18..=20 => i == 1 || i == 2,
                 _ => true,
-            };
+            });
             let c = GetDlgItem(h, id);
             if !c.is_null() && (GetWindowLongW(c, GWL_STYLE) as u32 & WS_VISIBLE != 0) != show {
                 changes.push((c, if show { SWP_SHOWWINDOW } else { SWP_HIDEWINDOW }));
@@ -1214,28 +1086,29 @@ impl Ui {
                 SetWindowPos(child, null_mut(), 0, 0, 0, 0, flags | state);
             }
         }
+        PAGE.set(i);
+        if showing {
+            SendMessageW(h, WM_SETREDRAW, 1, 0);
+        }
         if i == 3 {
             SetFocus(GetDlgItem(h, 71));
             SendDlgItemMessageW(h, 71, EM_SETSEL, usize::MAX, -1);
         }
-        if (previous == 3) != (i == 3) {
-            for id in NAV {
-                InvalidateRect(GetDlgItem(h, id), null_mut(), 0);
-            }
-        }
-        let area = physical(rect(220, 0, WIDTH - 220, HEIGHT));
         RedrawWindow(
             h,
-            &area,
+            null_mut(),
             null_mut(),
             RDW_INVALIDATE | RDW_NOERASE | RDW_ALLCHILDREN | RDW_UPDATENOW,
         );
         // Moving focus can synchronously repaint a child. Paint the new page first.
-        if i == SETTINGS && section(previous) {
-            if let Some((key, _)) = SECTIONS.iter().find(|(key, _)| nav_page(*key) == previous) {
+        if i == SETTINGS && section(previous) && IsWindowVisible(h) != 0 {
+            if let Some((key, _)) = ITEMS
+                .iter()
+                .find(|(key, _)| nav_page(*key) == previous && visible(*key, i) == Some(true))
+            {
                 SetFocus(GetDlgItem(h, *key));
             }
-        } else if section(i) {
+        } else if section(i) && self.history.enabled(24) {
             SetFocus(GetDlgItem(h, 24));
         }
     }
@@ -1348,6 +1221,7 @@ impl Ui {
             },
         );
         STATE.set(if self.paused { 2 } else { 1 });
+        InvalidateRect(GetDlgItem(self.h, 17), null_mut(), 0);
         self.sync_learning();
         InvalidateRect(self.h, null_mut(), 0);
         tray(
@@ -1363,7 +1237,7 @@ impl Ui {
             1=>{self.page(SETTINGS);show(h)},
             2..=4=>{
                 let app=name(hw);
-                if blocked(&app){message(h,"Swar cannot edit this app.");return}
+                if blocked(&app){message(h,"WinCorrect cannot edit this app.");return}
                 if a!=4 {
                     let apps=if a==2{&mut self.s.off}else{&mut self.s.unicode};
                     if !apps.remove(&app){apps.insert(app.clone());}
@@ -1384,7 +1258,30 @@ impl Ui {
     unsafe fn click(&mut self, id: i32, notification: u32) {
         let h = self.h;
         match id {
-            10..=14 | 21 | 23 | 24 => self.page(nav_page(id)),
+            10..=14 | 21 | 23 | 27 => self.page(nav_page(id)),
+            132 | 133 => {
+                let mut next = self.s.clone();
+                next.windows_title = id == 132;
+                if next.save().is_err() {
+                    message(h, "Could not save window controls.");
+                    return;
+                }
+                self.s = next;
+                NATIVE.set(self.s.windows_title);
+                let old = GetWindowLongW(h, GWL_STYLE) as u32;
+                SetWindowLongW(h, GWL_STYLE, window_style(old) as i32);
+                SetWindowPos(
+                    h,
+                    null_mut(),
+                    0,
+                    0,
+                    0,
+                    0,
+                    SWP_FRAMECHANGED | SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE,
+                );
+                arrange(h, false);
+            }
+            24 | 107..=131 => self.shell_click(id),
             22 => self.page(3),
             38 => {
                 let prompt=wide("Delete learned words, pairs and feedback? Your dictionary and exceptions will stay.");
@@ -1396,7 +1293,7 @@ impl Ui {
                 );
                 if answer == IDYES {
                     if !matches!(self.profile(|v| v.clear()), Some(Ok(()))) {
-                        message(h,"Swar could not clear the profile. Check access to Local AppData and try again.")
+                        message(h,"WinCorrect could not clear the profile. Check access to Local AppData and try again.")
                     }
                     self.sync_learning();
                     self.preview();
@@ -1504,7 +1401,7 @@ unsafe fn tray(h: HWND, op: u32, status: &str) -> bool {
     for (d, s) in data
         .szTip
         .iter_mut()
-        .zip(wide(&format!("Swar  ·  {status}")))
+        .zip(wide(&format!("WinCorrect  ·  {status}")))
     {
         *d = s
     }
@@ -1537,12 +1434,33 @@ unsafe fn minimize(h: HWND) {
     }
 }
 unsafe fn show(h: HWND) {
-    ShowWindow(h, SW_RESTORE);
+    ShowWindow(
+        h,
+        if IsIconic(h) != 0 {
+            SW_RESTORE
+        } else {
+            SW_SHOW
+        },
+    );
     SetForegroundWindow(h);
 }
 unsafe extern "system" fn proc(h: HWND, msg: u32, w: usize, l: isize) -> isize {
     match msg {
         WM_PAINT => paint(h),
+        WM_GETMINMAXINFO => max_bounds(h, l),
+        WM_NCHITTEST => return hit_test(h, l),
+        WM_NCLBUTTONDBLCLK if !NATIVE.get() && w == HTCAPTION as usize => {
+            ShowWindow(
+                h,
+                if IsZoomed(h) != 0 {
+                    SW_RESTORE
+                } else {
+                    SW_MAXIMIZE
+                },
+            );
+        }
+        WM_SIZE if w != SIZE_MINIMIZED as usize => arrange(h, false),
+
         WM_DPICHANGED => rescale(h, (w & 65535) as i32, *(l as *const RECT)),
         WM_ERASEBKGND => return 1,
         WM_CTLCOLORBTN => return GetStockObject(NULL_BRUSH) as isize,
@@ -1663,22 +1581,32 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, w: usize, l: isize) -> isize {
     0
 }
 thread_local! {static CHILDREN: RefCell<Vec<(i32,RECT,usize)>>=const{RefCell::new(Vec::new())};}
-unsafe fn frame(style: u32) -> RECT {
-    let mut r = physical(rect(0, 0, WIDTH, HEIGHT));
-    AdjustWindowRectExForDpi(&mut r, style, 0, WINDOW_EX, dpi() as u32);
-    r
+// Cap the window scale on small work areas so that all controls stay reachable.
+// Suggestions still use the target text field's monitor DPI.
+unsafe fn window_dpi(h: HWND, requested: i32) -> i32 {
+    let (work, _) = work_area(h);
+    requested
+        .min((work.right - work.left) * 96 / 912)
+        .min((work.bottom - work.top) * 96 / 720)
+}
+unsafe fn initial_size(h: HWND) -> (i32, i32) {
+    let (work, _) = work_area(h);
+    (
+        px(WIDTH).min(work.right - work.left),
+        px(HEIGHT).min(work.bottom - work.top),
+    )
 }
 unsafe fn create_fonts() {
     FONTS.set(
         [
             (-15, 400),
             (-15, 600),
-            (-32, 600),
-            (-14, 400),
+            (-25, 700),
+            (-13, 400),
             (-18, 400),
             (-16, 400),
-            (-23, 600),
-            (-18, 600),
+            (-16, 600),
+            (-16, 600),
         ]
         .map(|(sz, weight)| {
             CreateFontW(
@@ -1706,6 +1634,7 @@ unsafe fn create_fonts() {
     );
 }
 unsafe fn rescale(h: HWND, d: i32, suggested: RECT) {
+    let d = window_dpi(h, d);
     if d == dpi() {
         return;
     }
@@ -1713,38 +1642,36 @@ unsafe fn rescale(h: HWND, d: i32, suggested: RECT) {
     crate::bar::hide();
     let old = FONTS.get();
     create_fonts();
-    let size = frame(GetWindowLongW(h, GWL_STYLE) as u32);
+    let size = if IsZoomed(h) != 0 {
+        (
+            suggested.right - suggested.left,
+            suggested.bottom - suggested.top,
+        )
+    } else {
+        initial_size(h)
+    };
     SetWindowPos(
         h,
         null_mut(),
         suggested.left,
         suggested.top,
-        size.right - size.left,
-        size.bottom - size.top,
+        size.0,
+        size.1,
         SWP_NOZORDER | SWP_NOACTIVATE,
     );
-    CHILDREN.with(|all| {
-        for &(id, r, font) in all.borrow().iter() {
-            let win = GetDlgItem(h, id);
-            SendMessageW(win, WM_SETFONT, FONTS.get()[font] as usize, 0);
-            SetWindowPos(
-                win,
-                null_mut(),
-                px(r.left),
-                px(r.top),
-                px(r.right - r.left),
-                px(r.bottom - r.top),
-                SWP_NOACTIVATE | SWP_NOZORDER,
-            );
-            if matches!(id, 62 | 63 | 71) {
-                SendMessageW(win, EM_SETMARGINS, 3, px(10) as isize * 65537);
-            }
-        }
-    });
+    arrange(h, true);
     for f in old {
         DeleteObject(f);
     }
     RedrawWindow(h, null_mut(), null_mut(), RDW_INVALIDATE | RDW_ALLCHILDREN);
+}
+fn window_style(old: u32) -> u32 {
+    let base = old & !(WS_CAPTION | WS_POPUP);
+    if NATIVE.get() {
+        base | WS_CAPTION
+    } else {
+        base | WS_POPUP
+    }
 }
 pub unsafe fn run() {
     let at_login = std::env::args_os()
@@ -1777,7 +1704,7 @@ pub unsafe fn run() {
             message(
                 null_mut(),
                 &format!(
-                    "Cannot open the language files. Keep Swar.exe beside its data folder.\n{e}"
+                    "Cannot open the language files. Keep WinCorrect.exe beside its data folder.\n{e}"
                 ),
             );
             return;
@@ -1792,19 +1719,22 @@ pub unsafe fn run() {
     wc.hCursor = LoadCursorW(null_mut(), IDC_ARROW);
     wc.hIcon = LoadIconW(GetModuleHandleW(null_mut()), 1 as _);
     RegisterClassW(&wc);
-    set_dpi(GetDpiForSystem() as i32);
+    set_dpi(window_dpi(null_mut(), GetDpiForSystem() as i32));
     create_fonts();
-    let style = WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN;
-    let r = frame(style);
+    let settings = Settings::load();
+    NATIVE.set(settings.windows_title);
+    let style = window_style(WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_CLIPCHILDREN);
+    let (area, _) = work_area(null_mut());
+    let (width, height) = initial_size(null_mut());
     let h = CreateWindowExW(
         WINDOW_EX,
         cls.as_ptr(),
-        wide("Swar").as_ptr(),
+        wide("WinCorrect").as_ptr(),
         style,
-        CW_USEDEFAULT,
-        CW_USEDEFAULT,
-        r.right - r.left,
-        r.bottom - r.top,
+        area.left + (area.right - area.left - width) / 2,
+        area.top + (area.bottom - area.top - height) / 2,
+        width,
+        height,
         null_mut(),
         null_mut(),
         instance,
@@ -1818,9 +1748,10 @@ pub unsafe fn run() {
     rescale(h, GetDpiForWindow(h) as i32, initial);
     let mut ui = Ui {
         h,
-        s: Settings::load(),
+        s: settings,
         paused: false,
         engine: Some(engine),
+        history: History::default(),
     };
     if let Some(e) = ui.engine.as_mut() {
         if let Some(m) = &e.model {

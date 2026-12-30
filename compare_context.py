@@ -7,7 +7,7 @@ from context import examples
 
 root=Path(__file__).resolve().parent
 old=Path(sys.argv[2]).resolve()
-new=Path(sys.argv[3]).resolve() if len(sys.argv)>3 else root/'Swar.exe'
+new=Path(sys.argv[3]).resolve() if len(sys.argv)>3 else root/'WinCorrect.exe'
 def run(old_version, mode, data):
     exe, folder = (old/'Swar.exe', old) if old_version else (new,root)
     return subprocess.check_output([str(exe),*mode],cwd=folder,input=data).decode().splitlines()

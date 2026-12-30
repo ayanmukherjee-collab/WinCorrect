@@ -674,7 +674,7 @@ fn live_suggestions() {
         let host = CreateWindowExW(
             0,
             wide("STATIC").as_ptr(),
-            wide("Swar field test").as_ptr(),
+            wide("WinCorrect field test").as_ptr(),
             WS_OVERLAPPEDWINDOW | WS_VISIBLE,
             120,
             170,
@@ -758,7 +758,7 @@ fn live_suggestions() {
         }
         let c = bar::native(host).unwrap();
         offer();
-        let popup = FindWindowW(wide("Swar.Choices.2").as_ptr(), null_mut());
+        let popup = FindWindowW(wide("WinCorrect.Choices.2").as_ptr(), null_mut());
         assert!(IsWindowVisible(popup) != 0 && bar::current(0).is_some());
         let mut rect = zeroed();
         GetWindowRect(popup, &mut rect);

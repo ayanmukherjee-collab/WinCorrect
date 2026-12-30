@@ -7,7 +7,7 @@ use windows_sys::Win32::{
     UI::Controls::MARGINS,
 };
 pub type Looks = [u8; 5]; // material, color mode, accent, density, number of suggestions minus one
-pub const DEFAULT: Looks = [0, 0, 0, 0, 2];
+pub const DEFAULT: Looks = [2, 2, 0, 0, 2];
 pub const COLORS: [u32; 5] = [0xd67900, 0xe46875, 0x829320, 0x498ad7, 0x9264ce];
 #[derive(Copy, Clone, Default)]
 pub struct Skin {
@@ -107,7 +107,7 @@ pub unsafe fn configure(h: HWND, opt: Looks) {
     }
     let glass = opt[0] == 1;
     let (base, rail, ink, sub) = if dark {
-        (0x201e1d, 0x171513, 0xfbf9f8, 0xc3bcb7)
+        (0x222222, 0x131313, 0xf9f9f9, 0xababab)
     } else {
         (0xf9f7f6, 0xf4eee9, 0x211d19, 0x635850)
     };
@@ -117,9 +117,9 @@ pub unsafe fn configure(h: HWND, opt: Looks) {
         _ => 0,
     };
     let card = mix(
-        if dark { 0x302c29 } else { 0xffffff },
+        if dark { 0x303030 } else { 0xffffff },
         accent,
-        if glass { 6 } else { 1 },
+        if glass { 6 } else { 0 },
     );
     let mut s = Skin {
         opt,
@@ -146,7 +146,7 @@ pub fn dpi() -> i32 {
     DPI.get()
 }
 pub fn set_dpi(d: i32) -> i32 {
-    DPI.replace(d.clamp(96, 768))
+    DPI.replace(d.clamp(72, 768))
 }
 pub fn px(v: i32) -> i32 {
     (v * dpi() + v.signum() * 48) / 96

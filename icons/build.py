@@ -38,16 +38,12 @@ for svg in p.glob('*.svg'):
     path=ET.parse(svg).getroot().find('{*}path')
     d=path.attrib['d']
     width=float(path.attrib['stroke-width'])
-    if svg.stem=='swar':
+    if svg.stem=='wincorrect':
         logo=d
     else:
         svg.with_suffix('.mask').write_bytes(stroke(576,d,width).resize((72,72),Image.Resampling.LANCZOS).tobytes())
 frames=[]
 img=Image.new('RGBA',(384,384))
-for y in range(384):
-    for x in range(384):
-        t=min(1,(y+.6*x)/520)
-        img.putpixel((x,y),tuple(round(a*(1-t)+b*t) for a,b in zip((85,201,255),(75,73,204)))+(255,))
 mask=Image.new("L",img.size)
 ImageDraw.Draw(mask).rounded_rectangle((8,8,376,376),radius=96,fill=255)
 img.putalpha(mask)
@@ -60,4 +56,4 @@ offset=6+len(frames)*16
 for n,b in frames:
     index+=struct.pack('<BBBBHHII',n,n,0,0,1,32,len(b),offset)
     offset+=len(b)
-(p.parent/'Swar.ico').write_bytes(index+b''.join(b for n,b in frames))
+(p.parent/'WinCorrect.ico').write_bytes(index+b''.join(b for n,b in frames))

@@ -6,7 +6,7 @@ pub const ACTIONS: [&str; 6] = [
     "Toggle current app",
     "Switch typing method",
     "Show app status",
-    "Quit Swar",
+    "Quit WinCorrect",
 ];
 pub const MODS: [&str; 4] = ["Ctrl+Alt", "Ctrl+Shift", "Alt+Shift", "Ctrl+Alt+Shift"];
 pub const LABELS: [&str; 7] = [
@@ -30,6 +30,7 @@ pub struct Settings {
     pub flags: [bool; 7],
     pub learn: bool,
     pub close_to_tray: bool,
+    pub windows_title: bool,
     pub looks: crate::skin::Looks,
     pub keys: [(usize, usize); 6],
     pub off: BTreeSet<String>,
@@ -41,6 +42,7 @@ impl Default for Settings {
         Self {
             learn: true,
             close_to_tray: false,
+            windows_title: false,
             looks: crate::skin::DEFAULT,
             flags: [true, true, true, false, true, true, false],
             keys: [(0, 7), (0, 18), (0, 33), (0, 32), (0, 34), (0, 16)],
@@ -56,7 +58,7 @@ pub fn blocked(name: &str) -> bool {
             "keepassxc.exe",
             "bitwarden.exe",
             "1password.exe",
-            "swar.exe",
+            "wincorrect.exe",
             "credentialuibroker.exe",
             "logonui.exe",
         ]
@@ -99,14 +101,15 @@ impl Settings {
     }
     pub fn encode(&self) -> String {
         format!(
-            "{}\n{}\n{}\n{}\n{}\n{}\n{}\n",
+            "{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n",
             self.flags.map(|x| if x { "1" } else { "0" }).join(""),
             self.keys.map(|(m, k)| format!("{m} {k}")).join(" "),
             list(&self.off),
             list(&self.unicode),
             self.looks.map(|n| n.to_string()).join(" "),
             self.learn as u8,
-            self.close_to_tray as u8
+            self.close_to_tray as u8,
+            self.windows_title as u8
         )
     }
     pub fn save(&self) -> std::io::Result<()> {
@@ -149,6 +152,7 @@ impl Settings {
         }
         x.learn = it.next() != Some("0");
         x.close_to_tray = it.next() == Some("1");
+        x.windows_title = it.next() == Some("1");
         x.valid().then_some(x)
     }
     pub fn load() -> Self {
@@ -325,6 +329,7 @@ fn close_preference() {
     let old = s.encode().lines().take(6).collect::<Vec<_>>().join("\n");
     assert_eq!(Settings::parse(&old), Some(s.clone()));
     s.close_to_tray = true;
+    s.windows_title = true;
     s.learn = false;
     assert_eq!(Settings::parse(&s.encode()), Some(s));
 }

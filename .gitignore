@@ -13,3 +13,6 @@ __pycache__/
 *.pdb
 *.incoming
 .env
+
+/data/sidebar.ini
+/data/sidebar.tmp

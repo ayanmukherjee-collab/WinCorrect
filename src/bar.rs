@@ -45,7 +45,7 @@ fn hit(x: i32) -> i32 {
     })
 }
 unsafe fn create() -> HWND {
-    let class = wide("Swar.Choices.2");
+    let class = wide("WinCorrect.Choices.2");
     let mut wc: WNDCLASSW = zeroed();
     wc.hInstance = GetModuleHandleW(null_mut());
     wc.lpszClassName = class.as_ptr();
@@ -55,7 +55,7 @@ unsafe fn create() -> HWND {
     let h = CreateWindowExW(
         WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
         class.as_ptr(),
-        wide("Swar suggestions").as_ptr(),
+        wide("WinCorrect suggestions").as_ptr(),
         WS_POPUP,
         0,
         0,

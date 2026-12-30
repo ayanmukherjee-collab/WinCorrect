@@ -3,7 +3,7 @@ import subprocess,statistics,sys,os
 from pathlib import Path
 from neural import examples
 root=Path(__file__).resolve().parent
-exe=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else root/'Swar.exe'
+exe=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else root/'WinCorrect.exe'
 rows=list(examples(sys.argv[1],True))
 for letters in [0,2]:
     data=''.join(f"{a+' ' if a!='_' else ''}{b}\t{w[:letters]}\t{w}\n" for a,b,w in rows if len(w)>letters).encode()

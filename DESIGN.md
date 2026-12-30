@@ -1,5 +1,5 @@
 ---
-name: Swar
+name: WinCorrect
 description: Native Windows typing preferences and caret suggestions
 colors:
   primary: "#0079D6"
@@ -7,11 +7,11 @@ colors:
   jade: "#209382"
   amber: "#D78A49"
   rose: "#CE6492"
-  dark-rail: "#131517"
-  dark-base: "#1D1E20"
-  dark-group: "#292C30"
-  dark-ink: "#F8F9FB"
-  dark-hint: "#B7BCC3"
+  dark-rail: "#131313"
+  dark-base: "#222222"
+  dark-group: "#303030"
+  dark-ink: "#F9F9F9"
+  dark-hint: "#ABABAB"
   light-rail: "#E9EEF4"
   light-base: "#F6F7F9"
   light-group: "#FFFFFF"
@@ -20,11 +20,11 @@ colors:
 typography:
   headline:
     fontFamily: "Segoe UI Variable Display"
-    fontSize: "32px"
-    fontWeight: 600
+    fontSize: "25px"
+    fontWeight: 700
   title:
     fontFamily: "Segoe UI Variable Text"
-    fontSize: "18px"
+    fontSize: "16px"
     fontWeight: 600
   preference:
     fontFamily: "Segoe UI Variable Text"
@@ -40,20 +40,20 @@ typography:
     fontWeight: 600
   hint:
     fontFamily: "Segoe UI Variable Text"
-    fontSize: "14px"
+    fontSize: "13px"
     fontWeight: 400
   sample:
     fontFamily: "Segoe UI Variable Text"
     fontSize: "18px"
     fontWeight: 400
 rounded:
-  navigation: "8px"
-  button: "9px"
+  navigation: "20px"
+  button: "20px"
   group: "11px"
 spacing:
   rail-inset: "12px"
   row-inset: "20px"
-  workspace-inset: "34px"
+  workspace-inset: "92px"
 components:
   button-primary:
     rounded: "{rounded.button}"
@@ -69,20 +69,20 @@ components:
     height: "57px"
   navigation:
     rounded: "{rounded.navigation}"
-    height: "42px"
+    height: "40px"
   preference:
     typography: "{typography.preference}"
     height: "58px"
   suggestions:
     height: "26px"
 ---
-# Design System: Swar
+# Design System: WinCorrect
 
 ## Overview
 
 **Creative North Star: "The Windows typing panel"**
 
-Swar keeps writing controls close to the text they affect. The persistent navigation pane carries the app identity. The adjoining workspace uses quiet groups and a prominent typing action.
+WinCorrect keeps writing controls close to the text they affect. The persistent navigation pane carries the app identity. The adjoining workspace uses quiet groups and a prominent typing action.
 
 The user can read a setting, see its effect in a short example and flip its switch on the same row. Material and accent choices carry through to the compact suggestions at the caret.
 
@@ -104,11 +104,11 @@ The charcoal and pearl tokens describe base paints before tint and composition. 
 
 ## Typography
 
-The page heading uses the largest semibold role, followed by smaller section titles. Regular preference names sit above muted hints. Reserve semibold labels for actions and selected navigation. Use the sample role for editable and corrected phrases.
+The page heading uses the largest bold role, followed by smaller section titles. Regular preference names sit above muted hints. Reserve semibold labels for actions and selected navigation. Use the sample role for editable and corrected phrases.
 
 ## Layout
 
-The client area measures 908 × 610 logical pixels. Navigation occupies 220 px. The 620 px workspace column begins at x = 254. Keep the title on the same row as status and the primary action. Recalculate fonts and control bounds at the monitor DPI.
+The initial client area measures 1120 × 756 logical pixels. The 328 px sidebar folds to 88 px. The workspace is inset by 11 px at the top, bottom and right. The 620 px content column begins at x = 420 in the initial layout. Scale the controls to the monitor and available work area.
 
 ## Elevation & Depth
 
@@ -116,13 +116,13 @@ Mica uses the main window backdrop. Acrylic adds accent reflections over native 
 
 ## Shapes
 
-Round only the outer ends of a preference group. Use a capsule for the 42 × 22 px switch. The original SVG icons use rounded strokes and monochrome masks that follow the control color.
+Use thin dividers between related rows. Use a capsule for the 42 × 22 px switch. The original SVG icons use rounded strokes and monochrome masks that follow the control color.
 
 ## Components
 
 - **Buttons** pair a compact icon with an action. Hover and keyboard focus change the fill. Disabled actions lose emphasis.
 - **Fields** use a single continuous fill through the editable area. Focus mixes 12% accent into the group color.
-- **Navigation** uses a tinted selection with a matching icon. Keep Try it out and Settings in the sidebar, with utility actions at the bottom. Settings opens the startup and closing switches above five preference categories. Each category has a back arrow.
+- **Navigation** uses a neutral capsule for the current page, a blue filter for the settings list and paired history arrows. All six settings pages can be pinned. The sidebar holds the typing action and tray controls.
 - **Switches** move the thumb with a 155 ms cubic ease-out when Windows allows animation.
 - **Suggestions** show one to three choices. Tiny, Small and Regular use 26, 30 and 36 px heights respectively. Center the bar 4 logical pixels above the caret and flip below when needed.
 
@@ -130,5 +130,5 @@ Round only the outer ends of a preference group. Use a capsule for the 42 × 22 
 
 - Do pair the status dot with a readable state label.
 - Do use the same density settings in the preview and floating bar.
-- Don’t draw outlines or separators around settings.
+- Keep the edges of settings groups open.
 - Don’t let the suggestion window take focus from the active editor.

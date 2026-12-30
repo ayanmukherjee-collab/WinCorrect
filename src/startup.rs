@@ -3,7 +3,7 @@ use std::{io, os::windows::ffi::OsStrExt, path::Path, ptr::null_mut};
 use windows_sys::Win32::{Foundation::*, System::Registry::*};
 
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-const NAME: &str = "Swar";
+const NAME: &str = "WinCorrect";
 pub const ARG: &str = "--startup";
 
 fn command(path: &Path) -> Vec<u16> {
@@ -48,7 +48,7 @@ pub fn set(on: bool) -> io::Result<()> {
     if let Some(old) = existing.as_ref() {
         if old != &value {
             return Err(io::Error::new(io::ErrorKind::AlreadyExists,
-                "Another startup entry named Swar already exists. Disable it in the original copy first."));
+                "Another startup entry named WinCorrect already exists. Disable it in the original copy first."));
         }
     }
     if on == existing.is_some() {
@@ -57,7 +57,7 @@ pub fn set(on: bool) -> io::Result<()> {
     if on && value.len() > 260 {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
-            "Move Swar to a shorter folder path first.",
+            "Move WinCorrect to a shorter folder path first.",
         ));
     }
     let code = unsafe {
@@ -83,7 +83,7 @@ pub fn set(on: bool) -> io::Result<()> {
 #[test]
 fn quoted_sign_in_command() {
     assert_eq!(
-        command(Path::new(r"C:\My apps\स्वर\Swar.exe")),
-        wide(r#""C:\My apps\स्वर\Swar.exe" --startup"#)
+        command(Path::new(r"C:\My apps\स्वर\WinCorrect.exe")),
+        wide(r#""C:\My apps\स्वर\WinCorrect.exe" --startup"#)
     );
 }

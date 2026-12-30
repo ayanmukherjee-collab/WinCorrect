@@ -39,7 +39,7 @@ for group,samples in [('English',b.ENGLISH),('Mixed',b.MIXED)]:
             if w[j]!=w[j+1]:rows.append((group,ctx,w[:j]+w[j+1]+w[j]+w[j+2:],w))
 def run(rows,n):
     data=''.join('\t'.join(r)+'\n' for r in rows).encode()
-    for name,cmd in [('Python',[sys.executable,'-B',__file__,str(old),'worker']),('Rust',[str(root/'Swar.exe'),'--bench'])]:
+    for name,cmd in [('Python',[sys.executable,'-B',__file__,str(old),'worker']),('Rust',[str(root/'WinCorrect.exe'),'--bench'])]:
         runs=[]
         for _ in range(n):
             out=subprocess.run(cmd,input=data,stdout=subprocess.PIPE,check=True).stdout.decode().splitlines()
