@@ -1,0 +1,32 @@
+# Context for ambiguous near matches. Add a common phrase of two or three words.
+i think
+you think
+we think
+i really think
+want to thank
+need to thank
+please thank
+many thanks
+thank you
+by the way
+in the morning
+in the evening
+for the meeting
+meeting tomorrow
+send the message
+the language
+the schedule
+this works
+mujhe chahiye
+karna chahiye
+kya haal
+kaise ho
+bahut accha
+bahut zyada
+sab theek
+abhi nahi
+kal milte
+hum karenge
+tum karoge
+hum chalenge
+hum jayenge

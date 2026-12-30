@@ -1,0 +1,12 @@
+Sentence 0 2 13105 1290 2229 top1 9.84% top3 17.01% median 43.9us p95 85.7us ws 14.5 MiB
+Sentence 0 5 13105 1304 2244 top1 9.95% top3 17.12% median 37.7us p95 62.8us ws 15.2 MiB
+Sentence 2 2 10347 3687 5134 top1 35.63% top3 49.62% median 19.5us p95 33.4us ws 15.5 MiB
+Sentence 2 5 10347 3684 5149 top1 35.60% top3 49.76% median 26.0us p95 45.2us ws 16.1 MiB
+Sentence 2 clean changed 108 / 7642 synthetic restored 6266 / 14603 wrong replacements 410 median/p95 us 64.8 426.9
+Sentence 5 clean changed 111 / 7642 synthetic restored 6276 / 14603 wrong replacements 412 median/p95 us 66.7 401.6
+English_Translation 0 2 12870 1232 2171 top1 9.57% top3 16.87% median 50.7us p95 87.9us ws 14.5 MiB
+English_Translation 0 5 12870 1261 2240 top1 9.80% top3 17.40% median 33.4us p95 64.8us ws 15.2 MiB
+English_Translation 2 2 10081 3861 5649 top1 38.30% top3 56.04% median 18.8us p95 33.8us ws 15.4 MiB
+English_Translation 2 5 10081 3916 5713 top1 38.85% top3 56.67% median 18.3us p95 33.0us ws 16.0 MiB
+English_Translation 2 clean changed 98 / 7434 synthetic restored 10066 / 14420 wrong replacements 405 median/p95 us 30.75 450.6
+English_Translation 5 clean changed 98 / 7434 synthetic restored 10080 / 14420 wrong replacements 406 median/p95 us 32.3 479.0

@@ -1,0 +1,206 @@
+# Common Hinglish words. Every spelling listed here is left alone.
+# Put the spelling you would want a typo fixed TO first in its line.
+nahi nahin nhi nai
+hai h he
+hain
+hoon hu hun
+tha thi the
+kya kia
+kyun kyu kyon kyo
+kyunki kyuki kyonki
+kaise kese kaisey
+kaisa kesa
+kaisi kesi
+kab kahan kaha kidhar idhar udhar jidhar
+yahan yaha yha
+wahan waha vaha wha
+kaun kon
+kiska kiski kiske kisko kisne kisi
+kitna kitni kitne
+kuch kuchh kch
+koi
+sab sabhi sabko sabka sabki sabke
+bahut bohot boht bahot bhot bhut
+thoda thodi thode thora thori
+zyada jyada jada
+accha acha achha achchha achi acchi achhi ache acche
+theek thik thk
+sahi shi
+galat
+matlab mtlb matlb
+lekin lkn
+magar
+aur or
+ya
+agar
+toh to
+phir fir
+abhi abi
+ab
+kabhi kbhi
+hamesha humesha
+jab tab
+aaj aj
+kal
+parso
+subah subha
+shaam sham
+raat rat
+din
+mein me main
+mai
+mera meri mere mujhe mujhko mjhe muje mujh
+hum ham humein hume hamein hamara hamari hamare humara humari humare
+tum tumhe tumko tumhara tumhari tumhare tumne
+tu tujhe tujh tera teri tere tune tuu
+aap ap aapko apko aapka apka aapki apki aapke apke aapne apne apna apni
+woh wo vo voh
+yeh ye yah
+usko usse uska uski uske usne use us
+isko isse iska iski iske isne ise is
+unko unse unka unki unke unhe unhone
+inko inse inka inki inke inhe inhone
+jo jise jiska jiski jiske jisko
+ko ka ki ke se ne pe par tak
+bhi bi
+hi
+sirf srf
+bas bs
+matlab
+yaar yar
+bhai bhaiya bhaiyya
+didi behen behan bahan
+mummy mumma maa papa pitaji mataji
+dost dosto
+log logo logon
+ghar gharr
+kaam kam
+paisa paise
+khana khaana khane
+paani pani
+chai chaye
+kamra darwaza khidki
+gaadi gadi
+dukaan dukan
+bazaar bazar
+school college hostel
+padhai pdhai
+pariksha
+kitab kitaab
+dimaag dimag
+dil
+pyaar pyar
+dosti
+zindagi jindagi
+duniya dunia
+baat bat baatein baate
+cheez chiz chij cheezein
+jagah jagha
+waqt wakt
+samay
+saal sal
+mahina mahine
+hafta hafte
+log
+naam nam
+kaafi kafi
+bilkul bilkool
+shayad shyd
+zaroor jarur zarur
+zaroorat jarurat zarurat
+pata pta
+malum maloom
+yaad yad
+chahiye chaiye chahie chaiya
+chahta chahti chahte
+sakta sakti sakte skta skte
+wala wali wale vala vali vale
+waala waali waale
+saath sath
+liye lie
+andar bahar upar neeche niche aage piche peeche
+pehle pahle pehla pehli
+baad bad
+doosra dusra doosri dusri doosre dusre
+ek do teen char chaar paanch panch chhe saat aath nau das
+haan han haa hmm hn
+arre arey are
+oye
+chalo chal chalein
+accha achanak
+jaldi jldi
+dheere dhire
+mast badhiya badiya
+bekaar bekar
+mushkil muskil
+aasaan asaan aasan
+naya nayi naye
+purana purani purane
+bada badi bade
+chota choti chote chhota chhoti chhote
+lamba lambi lambe
+sundar
+khush
+dukhi
+pareshan pareshaan
+tension
+kripya
+shukriya dhanyavad dhanyawad
+namaste
+maaf maf
+kasam
+sach sachi sacchi
+jhooth jhoot
+pagal paagal
+bewakoof bevkuf
+mazaa maza majaa maja
+masti
+gussa
+neend nind
+bhook bhukh bhook
+pyaas pyas
+tabiyat
+dawai
+kripa
+matbol
+mat
+na naa
+ji
+sir
+bolna
+wagera waghera vagera
+isliye islie
+tabhi
+warna varna
+jaise jese
+waise vaise wese
+aise ese
+aisa esa
+aisi esi
+waisa waisi vaisa
+itna itni itne
+utna utni utne
+jitna jitni jitne
+dono
+akela akele akeli
+poora pura puri poori pure poore
+aadha adha aadhi
+khali khaali
+
+# irregular verb forms
+kiya kia
+kiye kiyi
+diya diye di
+liya liye li
+gaya gya gayi gaye gye
+hua hui hue hogaya hogayi
+hoga hogi honge hongi hunga hoonga hongey
+jaunga jaungi jayega jayegi jayenge
+aaunga aaungi aayega aayegi aayenge
+dunga dungi dega degi denge
+lunga lungi lega legi lenge
+chinta chinti phikar fikar fikr
+mausam mehnat mehenga sasta shaadi shadi rishta rishte
+khatam khatm shuru shurwat
+bindaas jugaad jugad bakwas bakwaas
+mooh muh

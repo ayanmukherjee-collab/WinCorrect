@@ -1,0 +1,15 @@
+/target/
+/.impeccable/
+/data/settings.ini
+/data/settings.tmp
+/data/my_words.txt
+/data/ignored.txt
+preferences.bin
+*.db-journal
+*.db-shm
+*.db-wal
+__pycache__/
+*.pyc
+*.pdb
+*.incoming
+.env
